@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>L-Shaped Block Volume Calculator</title>
+<style>
+  :root {
+    --navy-900: #0a1633;
+    --navy-800: #0f1f4d;
+    --navy-700: #142a66;
+    --navy-600: #1d3a8a;
+    --navy-500: #2a4fb8;
+    --navy-400: #4f73d6;
+    --accent:   #6ea8ff;
+    --ink:      #e8eeff;
+    --ink-mute: #a9b6d9;
+    --danger:   #ff7676;
+    --ok:       #5ee0a8;
+    --card-bg:  rgba(255,255,255,0.04);
+    --card-bd:  rgba(255,255,255,0.08);
+    --radius:   16px;
+    --shadow:   0 20px 60px -20px rgba(0,0,0,.6);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  body {
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 800px at 80% -10%, #1d3a8a 0%, transparent 60%),
+      radial-gradient(900px 700px at -10% 110%, #142a66 0%, transparent 60%),
+      linear-gradient(160deg, #060d22 0%, #0a1633 50%, #060d22 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+
+  header.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand-mark {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy-400), var(--accent));
+    box-shadow: 0 8px 24px -8px var(--accent);
+    display: grid; place-items: center;
+    font-weight: 800; color: #0a1633; font-size: 18px;
+  }
+  .brand h1 {
+    margin: 0; font-size: 20px; letter-spacing: .3px;
+  }
+  .brand small {
+    display: block; color: var(--ink-mute); font-weight: 400; font-size: 12px;
+  }
+
+  .pill {
+    padding: 8px 14px;
+    border: 1px solid var(--card-bd);
+    border-radius: 999px;
+    background: var(--card-bg);
+    font-size: 12px; color: var(--ink-mute);
+  }
+  .pill b { color: var(--accent); font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-bd);
+    border-radius: var(--radius);
+    padding: 28px;
+    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 6px; font-size: 18px; letter-spacing: .2px;
+  }
+  .card p.lead {
+    margin: 0 0 22px; color: var(--ink-mute); font-size: 13px; line-height: 1.5;
+  }
+
+  form .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  form .row.single { grid-template-columns: 1fr; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--card-bd);
+    background: rgba(255,255,255,0.03);
+    color: var(--ink);
+    font-size: 15px;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--navy-400);
+    background: rgba(255,255,255,0.06);
+    box-shadow: 0 0 0 4px rgba(110,168,255,.18);
+  }
+
+  button.primary {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy-500), var(--accent));
+    color: #0a1633;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .3px;
+    cursor: pointer;
+    transition: transform .08s ease, box-shadow .15s;
+    box-shadow: 0 12px 28px -10px rgba(110,168,255,.55);
+  }
+  button.primary:hover { transform: translateY(-1px); }
+  button.primary:active { transform: translateY(0); }
+  button.primary:disabled { opacity: .6; cursor: progress; }
+
+  .results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .stat {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-bd);
+    background: rgba(255,255,255,0.03);
+  }
+  .stat .k {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--ink-mute); margin-bottom: 6px;
+  }
+  .stat .v {
+    font-size: 20px; font-weight: 700; color: var(--ink);
+  }
+  .stat.highlight {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(42,79,184,.35), rgba(110,168,255,.15));
+    border-color: rgba(110,168,255,.35);
+  }
+  .stat.highlight .v { font-size: 30px; color: var(--accent); }
+
+  .alert {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    border: 1px solid transparent;
+    display: none;
+  }
+  .alert.error { display: block; background: rgba(255,118,118,.1); border-color: rgba(255,118,118,.35); color: #ffd1d1; }
+  .alert.ok    { display: block; background: rgba(94,224,168,.08); border-color: rgba(94,224,168,.35); color: #b9f3d6; }
+
+  .diagram-wrap {
+    display: grid;
+    place-items: center;
+    margin-top: 6px;
+  }
+  svg.diagram {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+  }
+
+  footer {
+    margin-top: 48px;
+    text-align: center;
+    color: var(--ink-mute);
+    font-size: 12px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>
+          <h1>L-Block Volume Studio</h1>
+          <small>Orthogonal L-Shaped Prismatic Block Calculator</small>
+        </div>
+      </div>
+      <div class="pill">Powered by <b>.NET&nbsp;10</b> &middot; ASP.NET&nbsp;Core</div>
+    </header>
+
+    <section class="grid">
+      <!-- LEFT: input -->
+      <div class="card">
+        <h2>Block dimensions</h2>
+        <p class="lead">Enter the dimensions of the outer rectangle, the rectangular notch removed from one corner, and the prism height. All values use the same unit (e.g.&nbsp;metres).</p>
+
+        <form id="form">
+          <div class="row">
+            <div>
+              <label for="ow">Outer width (W)</label>
+              <input id="ow" type="number" step="any" min="0.0001" value="4" required />
+            </div>
+            <div>
+              <label for="od">Outer depth (D)</label>
+              <input id="od" type="number" step="any" min="0.0001" value="3" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="nw">Notch width (w)</label>
+              <input id="nw" type="number" step="any" min="0" value="1.5" required />
+            </div>
+            <div>
+              <label for="nd">Notch depth (d)</label>
+              <input id="nd" type="number" step="any" min="0" value="1" required />
+            </div>
+          </div>
+
+          <div class="row single">
+            <div>
+              <label for="h">Height (H)</label>
+              <input id="h" type="number" step="any" min="0.0001" value="2.5" required />
+            </div>
+          </div>
+
+          <button class="primary" type="submit">Calculate volume</button>
+          <div id="alert" class="alert"></div>
+        </form>
+      </div>
+
+      <!-- RIGHT: diagram + results -->
+      <div class="card">
+        <h2>Cross-section &amp; results</h2>
+        <p class="lead">The diagram below updates live as you type. The L-shape is the outer rectangle minus the corner notch.</p>
+
+        <div class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" aria-label="L-shape diagram">
+            <defs>
+              <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%"   stop-color="#2a4fb8" />
+                <stop offset="100%" stop-color="#6ea8ff" />
+              </linearGradient>
+            </defs>
+            <path id="lpath" d="" fill="url(#lg)" stroke="#cfe0ff" stroke-width="1.5" stroke-linejoin="round" opacity="0.92"/>
+            <g id="labels" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#cfe0ff"></g>
+          </svg>
+        </div>
+
+        <div class="results" id="results">
+          <div class="stat highlight">
+            <div class="k">Volume</div>
+            <div class="v" id="r-volume">&mdash;</div>
+          </div>
+          <div class="stat"><div class="k">Footprint area</div><div class="v" id="r-foot">&mdash;</div></div>
+          <div class="stat"><div class="k">Surface area</div><div class="v" id="r-surf">&mdash;</div></div>
+          <div class="stat"><div class="k">Outer area</div><div class="v" id="r-outer">&mdash;</div></div>
+          <div class="stat"><div class="k">Notch area</div><div class="v" id="r-notch">&mdash;</div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built with C# &amp; .NET&nbsp;10 &middot; Modern navy theme &middot; Deploys to Render via Docker
+    </footer>
+  </main>
+
+<script>
+  const $  = (id) => document.getElementById(id);
+  const els = {
+    ow: $("ow"), od: $("od"), nw: $("nw"), nd: $("nd"), h: $("h"),
+    form: $("form"), alert: $("alert"),
+    rv: $("r-volume"), rf: $("r-foot"), rs: $("r-surf"),
+    ro: $("r-outer"), rn: $("r-notch"),
+    path: $("lpath"), labels: $("labels"),
+  };
+
+  function drawDiagram() {
+    const W = +els.ow.value, D = +els.od.value;
+    const w = +els.nw.value, d = +els.nd.value;
+    if (!(W > 0 && D > 0)) return;
+
+    // fit into 360x280 with 20px margins
+    const maxW = 360, maxH = 280;
+    const scale = Math.min(maxW / W, maxH / D);
+    const pxW = W * scale, pxD = D * scale;
+    const ox = (400 - pxW) / 2, oy = (320 - pxD) / 2;
+
+    const nw = Math.min(Math.max(w, 0), W - 0.0001) * scale;
+    const nd = Math.min(Math.max(d, 0), D - 0.0001) * scale;
+
+    // L-shape: outer rect minus top-right corner notch
+    const x0 = ox,           y0 = oy;
+    const x1 = ox + pxW,     y1 = oy;
+    const x2 = ox + pxW,     y2 = oy + nd;
+    const x3 = ox + pxW - nw, y3 = oy + nd;
+    const x4 = ox + pxW - nw, y4 = oy + pxD;
+    const x5 = ox,           y5 = oy + pxD;
+
+    const path = `M ${x0} ${y0} L ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} L ${x4} ${y4} L ${x5} ${y5} Z`;
+    els.path.setAttribute("d", path);
+
+    els.labels.innerHTML = `
+      <text x="${ox + pxW/2}" y="${oy - 8}" text-anchor="middle">W = ${W}</text>
+      <text x="${ox - 10}" y="${oy + pxD/2}" text-anchor="end" dominant-baseline="middle">D = ${D}</text>
+      <text x="${x3 + nw/2}" y="${oy + nd/2}" text-anchor="middle" dominant-baseline="middle" fill="#0a1633" font-weight="700">notch</text>
+    `;
+  }
+
+  function showAlert(msg, kind) {
+    els.alert.textContent = msg;
+    els.alert.className = "alert " + kind;
+  }
+  function clearAlert() { els.alert.className = "alert"; els.alert.textContent = ""; }
+
+  function fmt(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    return Number(n).toLocaleString(undefined, { maximumFractionDigits: 4 });
+  }
+
+  async function calculate(e) {
+    e.preventDefault();
+    clearAlert();
+
+    const payload = {
+      outerWidth: +els.ow.value,
+      outerDepth: +els.od.value,
+      notchWidth: +els.nw.value,
+      notchDepth: +els.nd.value,
+      height:     +els.h.value,
+    };
+
+    try {
+      const res = await fetch("/api/volume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.isValid) {
+        showAlert(data.message || "Invalid input.", "error");
+        return;
+      }
+
+      els.rv.textContent = fmt(data.volume)        + " u³";
+      els.rf.textContent = fmt(data.footprintArea) + " u²";
+      els.rs.textContent = fmt(data.surfaceArea)   + " u²";
+      els.ro.textContent = fmt(data.outerArea)     + " u²";
+      els.rn.textContent = fmt(data.notchArea)     + " u²";
+      showAlert(data.message, "ok");
+    } catch (err) {
+      showAlert("Could not reach the calculator service.", "error");
+    }
+  }
+
+  ["input","change"].forEach(evt => {
+    [els.ow, els.od, els.nw, els.nd].forEach(i => i.addEventListener(evt, drawDiagram));
+  });
+  els.form.addEventListener("submit", calculate);
+
+  drawDiagram();
+</script>
+</body>
+</html>
